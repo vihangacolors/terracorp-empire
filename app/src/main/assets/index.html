@@ -908,6 +908,69 @@
     border-radius: 99px;
     text-shadow: var(--text-outline-sm);
   }
+  .empire-map-wrap {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 3px solid var(--ink);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+    margin-bottom: 10px;
+    background: #1e3a2f;
+    touch-action: none;
+  }
+  #empire-iso-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    cursor: grab;
+  }
+  #empire-iso-canvas:active {
+    cursor: grabbing;
+  }
+  .empire-map-hud {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 5px;
+    z-index: 2;
+  }
+  .empire-map-hint {
+    position: absolute;
+    left: 8px;
+    bottom: 7px;
+    font-family: var(--font-display);
+    font-size: 9px;
+    font-weight: 800;
+    color: #fff;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1.5px solid var(--ink);
+    padding: 2px 7px;
+    border-radius: 99px;
+    pointer-events: none;
+  }
+  .empire-zoom-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 2px solid var(--ink);
+    background: rgba(15, 37, 84, 0.88);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .empire-zoom-btn:active {
+    transform: translateY(1px);
+  }
 
   /* Auto / HQ Profile Specific */
   .stat-grid {
@@ -1276,13 +1339,24 @@
     <!-- EMPIRE SCREEN -->
     <section class="screen panel-screen" id="screen-empire">
       <div class="banner-title">
-        <h2>Industrial Empire</h2>
+        <h2>Business Valley</h2>
         <div class="buy-toggle" id="buy-mode-group">
           <button class="active" data-mode="1">x1</button>
           <button data-mode="10">x10</button>
           <button data-mode="max">MAX</button>
         </div>
       </div>
+      <div class="empire-map-wrap">
+        <canvas id="empire-iso-canvas"></canvas>
+        <div class="empire-map-hud">
+          <button class="empire-zoom-btn" id="btn-iso-zin" title="Zoom In">+</button>
+          <button class="empire-zoom-btn" id="btn-iso-zout" title="Zoom Out">-</button>
+          <button class="empire-zoom-btn" id="btn-iso-zrst" title="Center">⌖</button>
+        </div>
+        <div class="empire-map-hint">Drag to pan • Tap any plot</div>
+      </div>
+      <div id="empire-selected-panel"></div>
+      <div class="banner-title" style="margin-top:4px;"><h2>All Businesses</h2><span>Portfolio</span></div>
       <div id="empire-list"></div>
     </section>
 
@@ -1396,6 +1470,8 @@
 </div>
 
 <script src="balance.js"></script>
+<script src="sprites/atlas_data.js"></script>
+<script src="empire_iso.js"></script>
 <script>
 (() => {
   'use strict';
@@ -2324,7 +2400,59 @@
     }
   }
 
+  function renderEmpireSelected() {
+    const wrap = document.getElementById('empire-selected-panel');
+    if (!wrap || !window.EmpireIso) return;
+    const selId = window.EmpireIso.getSelected();
+    const b = BUSINESSES.find(x => x.id === selId) || BUSINESSES[0];
+    const d = state.biz[b.id];
+    const nextMs = getNextMilestone(d.level);
+    let qty = 1, cost = 0;
+    if (state.buyMode === '1') { qty = 1; cost = getBizCostForN(b, d.level, 1); }
+    else if (state.buyMode === '10') { qty = 10; cost = getBizCostForN(b, d.level, 10); }
+    else { const r = getBizMaxBuy(b, d.level, state.cash); qty = Math.max(1, r.qty); cost = r.cost; }
+    const cycleInc = d.level > 0 ? getBizCycleIncome(b) : b.baseIncome * b.cycle * getGlobalMult();
+    wrap.innerHTML = `
+      <div class="g-panel highlight-gold" style="margin-bottom:8px;">
+        <div class="row" style="justify-content:flex-start;">
+          <div class="biz-icon-box">${bizSvg(b)}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:13px;font-weight:900;">${b.name}</span>
+              <span class="lv-chip">LV ${d.level}</span>
+            </div>
+            <div style="font-size:11px;font-weight:700;color:${d.manager ? 'var(--emerald)' : 'var(--muted)'};margin-top:2px;">
+              ${d.manager ? `● ${b.managerName} • ${fmtMoney(getBizPerSec(b))}/s` : `Manual • ${fmtMoney(cycleInc)} / ${b.cycle}s`}
+            </div>
+            <div style="font-size:9px;font-weight:800;color:var(--gold);margin-top:2px;">${nextMs ? `NEXT BOOST AT LV ${nextMs.level} (x${nextMs.mult})` : '★ MAX MILESTONE'}</div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;gap:6px;">
+          <button class="g-btn g-btn-gold g-btn-sm" style="flex:1;" data-sel-buy="${b.id}" ${state.cash < cost ? 'disabled' : ''}>${d.level === 0 ? 'Acquire' : `Buy x${qty}`} (${fmtMoney(cost)})</button>
+          ${d.level > 0 && !d.manager ? `<button class="g-btn g-btn-blue g-btn-sm" data-sel-mgr="${b.id}" ${state.cash < b.managerCost ? 'disabled' : ''}>Mgr (${fmtMoney(b.managerCost)})</button>` : ''}
+          ${d.level > 0 && !d.manager ? `<button class="g-btn g-btn-green g-btn-sm" data-sel-run="${b.id}" ${d.progress > 0 ? 'disabled' : ''}>${d.progress > 0 ? '...' : 'Run'}</button>` : ''}
+        </div>
+      </div>
+    `;
+    wrap.querySelector('[data-sel-buy]').onclick = () => {
+      if (state.cash < cost) return;
+      state.cash -= cost;
+      const prev = d.level; d.level += qty; sfxBuy();
+      if (prev === 0) toast(`ACQUIRED ${b.name.toUpperCase()}!`);
+      else if (getMilestoneMult(d.level) > getMilestoneMult(prev)) toast(`MILESTONE BOOST: ${b.name.toUpperCase()}!`);
+      renderAll();
+    };
+    const smb = wrap.querySelector('[data-sel-mgr]');
+    if (smb) smb.onclick = () => {
+      if (state.cash < b.managerCost) return;
+      state.cash -= b.managerCost; d.manager = true; sfxCash(); toast(`${b.managerName.toUpperCase()} HIRED!`); renderAll();
+    };
+    const srb = wrap.querySelector('[data-sel-run]');
+    if (srb) srb.onclick = () => { if (d.progress <= 0) { d.progress = 0.01; sfxBuy(); renderEmpire(); } };
+  }
+
   function renderEmpire() {
+    renderEmpireSelected();
     document.querySelectorAll('#buy-mode-group button').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === state.buyMode));
     const list = document.getElementById('empire-list');
     list.innerHTML = '';
@@ -2516,9 +2644,14 @@
       document.querySelectorAll('.nav-slot').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + uiTab));
       if (uiTab === 'mine') resizeCanvas();
+      if (uiTab === 'empire' && window.EmpireIso) window.EmpireIso.resize();
       renderAll();
     });
   });
+
+  document.getElementById('btn-iso-zin').onclick = () => { if (window.EmpireIso) window.EmpireIso.setZoom(0.25); };
+  document.getElementById('btn-iso-zout').onclick = () => { if (window.EmpireIso) window.EmpireIso.setZoom(-0.25); };
+  document.getElementById('btn-iso-zrst').onclick = () => { if (window.EmpireIso) window.EmpireIso.resetCamera(); };
 
   document.getElementById('cargo-pill').onclick = e => { e.stopPropagation(); document.querySelector('.nav-slot[data-tab="market"]').click(); };
 
@@ -2665,6 +2798,7 @@
     }
 
     if (uiTab === 'mine') drawCavern(dt, now / 1000);
+    if (uiTab === 'empire' && window.EmpireIso) window.EmpireIso.render(dt, state, BUSINESSES, fmtMoney, getBizCycleIncome);
 
     uiRefreshTimer += dt;
     if (uiRefreshTimer >= 0.25) {
@@ -2693,6 +2827,18 @@
           const mb = document.querySelector(`[data-mgr="${b.id}"]`);
           if (mb) mb.disabled = state.cash < b.managerCost;
         });
+        const selId = window.EmpireIso ? window.EmpireIso.getSelected() : null;
+        if (selId) {
+          const sb = BUSINESSES.find(x => x.id === selId);
+          const sd = sb ? state.biz[sb.id] : null;
+          const sBtn = document.querySelector(`[data-sel-buy="${selId}"]`);
+          if (sb && sd && sBtn) {
+            const sc = state.buyMode === '1' ? getBizCostForN(sb, sd.level, 1) : state.buyMode === '10' ? getBizCostForN(sb, sd.level, 10) : getBizMaxBuy(sb, sd.level, state.cash).cost;
+            sBtn.disabled = state.cash < sc;
+          }
+          const sm = document.querySelector(`[data-sel-mgr="${selId}"]`);
+          if (sb && sm) sm.disabled = state.cash < sb.managerCost;
+        }
       }
     }
 
@@ -2704,6 +2850,12 @@
   loadGame();
   document.getElementById('btn-sound').style.opacity = state.soundOn ? '1' : '0.45';
   resizeCanvas();
+  if (window.EmpireIso) {
+    window.EmpireIso.init({
+      canvas: document.getElementById('empire-iso-canvas'),
+      onSelect: () => { sfxBuy(); renderEmpireSelected(); }
+    });
+  }
   initAmbient();
   renderAll();
   requestAnimationFrame(loop);
