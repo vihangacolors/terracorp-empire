@@ -1,0 +1,8 @@
+{
+  "name": "tile_surface_path",
+  "width": 64,
+  "height": 48,
+  "anchorX": 32,
+  "anchorY": 32,
+  "category": "tile"
+}

@@ -1,0 +1,5 @@
+pillow>=10.0
+numpy>=1.26
+scipy>=1.11
+opencv-python-headless>=4.9
+proper-pixel-art>=1.0

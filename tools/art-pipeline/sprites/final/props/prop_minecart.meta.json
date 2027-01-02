@@ -1,0 +1,9 @@
+{
+  "name": "prop_minecart",
+  "width": 38,
+  "height": 37,
+  "anchorX": 19,
+  "anchorY": 33,
+  "category": "prop",
+  "engine": "proper"
+}

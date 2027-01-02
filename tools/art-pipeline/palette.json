@@ -1,0 +1,74 @@
+{
+  "name": "TerraCorp Cozy Isometric 48",
+  "outline": "#1e1420",
+  "ramps": {
+    "ink_stone": [
+      "#1e1420",
+      "#342b3b",
+      "#4c4654",
+      "#767582",
+      "#a5a7b4",
+      "#d9dee8",
+      "#fff7e6"
+    ],
+    "valley_grass": [
+      "#1d4d2f",
+      "#2f7339",
+      "#5ea83b",
+      "#9bd149",
+      "#d4ed68"
+    ],
+    "earth_timber": [
+      "#452418",
+      "#59331d",
+      "#733c24",
+      "#8c522b",
+      "#a35b32",
+      "#bf7c43",
+      "#d49257",
+      "#e8bc82"
+    ],
+    "copper_brass": [
+      "#5e2918",
+      "#b85328",
+      "#e8823c",
+      "#ffc175"
+    ],
+    "iron_steel": [
+      "#2c3747",
+      "#4e627a",
+      "#819bb5",
+      "#c4d8eb"
+    ],
+    "silver_quartz": [
+      "#64748b",
+      "#9fb4cc",
+      "#d5e5f5",
+      "#f5fbff"
+    ],
+    "gold_lemon": [
+      "#8a4b08",
+      "#d98714",
+      "#f7c325",
+      "#fff07a"
+    ],
+    "titanium_cyan": [
+      "#164e63",
+      "#1c92b8",
+      "#4ce0f5",
+      "#c2f9ff"
+    ],
+    "aether_crystal": [
+      "#2a1142",
+      "#5b2187",
+      "#a838c9",
+      "#ed70f0",
+      "#ffd4ff"
+    ],
+    "barn_accent": [
+      "#7a1c24",
+      "#c93636",
+      "#f26b5e"
+    ]
+  }
+}

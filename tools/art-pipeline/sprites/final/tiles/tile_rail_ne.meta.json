@@ -1,0 +1,8 @@
+{
+  "name": "tile_rail_ne",
+  "width": 64,
+  "height": 32,
+  "anchorX": 32,
+  "anchorY": 32,
+  "category": "tile"
+}

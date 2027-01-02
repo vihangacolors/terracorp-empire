@@ -1,0 +1,9 @@
+{
+  "name": "drill_copper",
+  "width": 65,
+  "height": 57,
+  "anchorX": 32,
+  "anchorY": 49,
+  "category": "drill",
+  "engine": "proper"
+}

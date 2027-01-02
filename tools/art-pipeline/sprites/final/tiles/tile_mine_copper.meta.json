@@ -1,0 +1,8 @@
+{
+  "name": "tile_mine_copper",
+  "width": 64,
+  "height": 50,
+  "anchorX": 32,
+  "anchorY": 32,
+  "category": "tile"
+}

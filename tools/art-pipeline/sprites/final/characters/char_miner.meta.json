@@ -1,0 +1,9 @@
+{
+  "name": "char_miner",
+  "width": 28,
+  "height": 36,
+  "anchorX": 14,
+  "anchorY": 33,
+  "category": "character",
+  "engine": "proper"
+}

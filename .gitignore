@@ -18,3 +18,9 @@ local.properties
 # Keystores / signing
 *.jks
 *.keystore
+
+# Art pipeline local environment & scratch
+tools/art-pipeline/.venv/
+tools/art-pipeline/__pycache__/
+tools/art-pipeline/raw/
+tools/art-pipeline/previews/

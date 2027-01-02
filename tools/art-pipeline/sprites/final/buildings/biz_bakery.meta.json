@@ -1,0 +1,9 @@
+{
+  "name": "biz_bakery",
+  "width": 65,
+  "height": 72,
+  "anchorX": 32,
+  "anchorY": 60,
+  "category": "building",
+  "engine": "proper"
+}

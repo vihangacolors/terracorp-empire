@@ -1,0 +1,9 @@
+{
+  "name": "drill_aether",
+  "width": 70,
+  "height": 56,
+  "anchorX": 35,
+  "anchorY": 48,
+  "category": "drill",
+  "engine": "proper"
+}
